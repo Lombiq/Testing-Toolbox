@@ -22,7 +22,7 @@ public static class UserManagerMockHelpers
         return userManagerMock;
     }
 
-    public static Mock<RoleManager<TRole>> MockRoleManager<TRole>(IRoleStore<TRole> store = null)
+    public static Mock<RoleManager<TRole>> MockRoleManager<TRole>(IRoleStore<TRole>? store = null)
         where TRole : class
     {
         store ??= new Mock<IRoleStore<TRole>>().Object;
@@ -43,7 +43,7 @@ public static class UserManagerMockHelpers
         return options;
     }
 
-    public static UserManager<TUser> TestUserManager<TUser>(IUserStore<TUser> store = null)
+    public static UserManager<TUser> TestUserManager<TUser>(IUserStore<TUser>? store = null)
         where TUser : class
     {
         store ??= new Mock<IUserStore<TUser>>().Object;
@@ -67,7 +67,7 @@ public static class UserManagerMockHelpers
         return userManager;
     }
 
-    public static RoleManager<TRole> TestRoleManager<TRole>(IRoleStore<TRole> store = null)
+    public static RoleManager<TRole> TestRoleManager<TRole>(IRoleStore<TRole>? store = null)
         where TRole : class
     {
         store ??= new Mock<IRoleStore<TRole>>().Object;

@@ -12,7 +12,7 @@ namespace Lombiq.Tests.Helpers;
 
 public static class MockHelper
 {
-    public static ControllerContext CreateMockControllerContextWithUser(IServiceProvider serviceProvider = null) =>
+    public static ControllerContext CreateMockControllerContextWithUser(IServiceProvider? serviceProvider = null) =>
         new()
         {
             HttpContext = new DefaultHttpContext
@@ -48,7 +48,7 @@ public static class MockHelper
     /// When <see langword="true"/>, non-public constructors will also be used to create mocks. Optional, defaults to
     /// <see langword="false"/>.
     /// </param>
-    public static T CreateAutoMockerInstance<T>(Action<AutoMocker> configurator = null, bool enablePrivate = false)
+    public static T CreateAutoMockerInstance<T>(Action<AutoMocker>? configurator = null, bool enablePrivate = false)
         where T : class =>
         CreateAutoMockerInstance<T>(configurator, enablePrivate, out _);
 
