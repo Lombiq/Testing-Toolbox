@@ -13,18 +13,27 @@ public class ListLogger : ILogger
 
     public ListLogger(string categoryName) => CategoryName = categoryName;
 
-    public IDisposable BeginScope<TState>(TState state) => throw new NotSupportedException();
+    public IDisposable BeginScope<TState>(TState state)
+        where TState : notnull => throw new NotSupportedException();
+
     public bool IsEnabled(LogLevel logLevel) => throw new NotSupportedException();
 
     public void Log<TState>(
         LogLevel logLevel,
         EventId eventId,
         TState state,
-        Exception exception,
-        Func<TState, Exception, string> formatter) =>
-        Logs.Add(new LogEntry(logLevel, eventId, state.ToString(), exception));
+        Exception? exception,
+        Func<TState, Exception, string> formatter)
+    {
+        var message = state?.ToString() ?? exception?.Message;
 
-    public record LogEntry(LogLevel LogLevel, EventId EventId, string Message, Exception Exception);
+        if (!string.IsNullOrEmpty(message))
+        {
+            Logs.Add(new LogEntry(logLevel, eventId, message, exception));
+        }
+    }
+
+    public record LogEntry(LogLevel LogLevel, EventId EventId, string Message, Exception? Exception);
 }
 
 [SuppressMessage("Major Code Smell", "S3881:\"IDisposable\" should be implemented correctly", Justification = "Nothing to dispose.")]
