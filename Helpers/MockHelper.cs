@@ -81,7 +81,7 @@ public static class MockHelper
     /// <param name="enablePrivate">
     /// When <see langword="true"/>, non-public constructors will also be used to create mocks.
     /// </param>
-    public static T CreateAutoMockerInstance<T>(Action<AutoMocker> configurator, bool enablePrivate, out AutoMocker mocker)
+    public static T CreateAutoMockerInstance<T>(Action<AutoMocker>? configurator, bool enablePrivate, out AutoMocker mocker)
         where T : class
     {
         mocker = new AutoMocker();

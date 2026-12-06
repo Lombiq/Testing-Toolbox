@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using System.Collections.Generic;
@@ -60,7 +61,7 @@ public static class UserManagerMockHelpers
             pwdValidators,
             new UpperInvariantLookupNormalizer(),
             new IdentityErrorDescriber(),
-            services: null,
+            services: null!, // This parameter can actually be null under the hood.
             new Mock<ILogger<UserManager<TUser>>>().Object);
         validator.Setup(v => v.ValidateAsync(userManager, It.IsAny<TUser>()))
             .Returns(Task.FromResult(IdentityResult.Success)).Verifiable();
@@ -77,6 +78,6 @@ public static class UserManagerMockHelpers
             roles,
             new UpperInvariantLookupNormalizer(),
             new IdentityErrorDescriber(),
-            logger: null);
+            logger: new NullLogger<RoleManager<TRole>>());
     }
 }
