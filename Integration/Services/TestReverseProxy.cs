@@ -15,10 +15,10 @@ public class TestReverseProxy : IDisposable, IAsyncDisposable
     private const string Pattern = "/{**catch-all}";
     private bool _disposed;
     private bool _disposedAsync;
-    private IHost _webHost;
-    private IProxyConnectionProvider _proxyConnectionProvider;
+    private IHost? _webHost;
+    private IProxyConnectionProvider? _proxyConnectionProvider;
 
-    public string RootUrl { get; private set; }
+    public string RootUrl { get; }
 
     public TestReverseProxy(string rootUrl) => RootUrl = rootUrl;
 
@@ -50,7 +50,7 @@ public class TestReverseProxy : IDisposable, IAsyncDisposable
                         .Map(Pattern, async httpContext =>
                         {
                             using var client = new HttpMessageInvoker(
-                                new TestProxyMessageHandler(_proxyConnectionProvider.CreateClient()));
+                                new TestProxyMessageHandler(_proxyConnectionProvider!.CreateClient()));
                             await httpForwarder.SendAsync(
                                 httpContext,
                                 _proxyConnectionProvider.BaseAddress.ToString(),
@@ -67,19 +67,14 @@ public class TestReverseProxy : IDisposable, IAsyncDisposable
 #pragma warning restore MA0040 // Use an overload with a CancellationToken
     }
 
-    public Task StopAsync()
+    public async Task StopAsync()
     {
         if (_webHost == null)
         {
             throw new InvalidOperationException("The instance has not been started.");
         }
 
-        return StopInternalAsync();
-    }
-
-    private async Task StopInternalAsync()
-    {
-        // This object is managed directly via its public methods and it should be only explicitly shut down and
+        // This object is managed directly via its public methods, and it should be only explicitly shut down and
         // disposed by them.
 #pragma warning disable MA0040 // Use an overload with a CancellationToken
         await _webHost.StopAsync();
@@ -127,7 +122,8 @@ public class TestReverseProxy : IDisposable, IAsyncDisposable
     // https://github.com/microsoft/reverse-proxy/blob/92370b140092e852745e98fbc33987da57b723b2/src/ReverseProxy/Forwarder/HttpForwarder.cs#L97
     internal sealed class TestProxyMessageHandler : HttpMessageHandler
     {
-        private HttpClient _client;
+        private readonly HttpClient _client;
+        private bool _isDisposed;
 
         public TestProxyMessageHandler(HttpClient client) => _client = client;
 
@@ -137,8 +133,11 @@ public class TestReverseProxy : IDisposable, IAsyncDisposable
 
         protected override void Dispose(bool disposing)
         {
-            _client?.Dispose();
-            _client = null;
+            if (!_isDisposed)
+            {
+                _client.Dispose();
+                _isDisposed = true;
+            }
 
             base.Dispose(disposing);
         }
