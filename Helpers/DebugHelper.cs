@@ -6,7 +6,7 @@ namespace Lombiq.Tests.Helpers;
 
 public static class DebugHelper
 {
-    public static void WriteLineTimestamped(string format, params object[] args)
+    public static void WriteLineTimestamped(string format, params object?[]? args)
     {
         // Preventing "FormatException : Input string was not in a correct format." exceptions if the message contains
         // characters used in string formatting but it shouldn't actually be formatted.

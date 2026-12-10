@@ -1,4 +1,5 @@
 using Lombiq.Tests.Helpers;
+using System.Linq;
 
 namespace Xunit;
 
@@ -8,7 +9,7 @@ public static class TestOutputHelperExtensions
     /// Creates a <see langword="string"/> from <paramref name="format"/> and <paramref name="args"/>, prepends a time
     /// stamp, then outputs it via both <see cref="DebugHelper"/> and <paramref name="testOutputHelper"/>.
     /// </summary>
-    public static void WriteLineTimestampedAndDebug(this ITestOutputHelper testOutputHelper, string format, params object[] args)
+    public static void WriteLineTimestampedAndDebug(this ITestOutputHelper testOutputHelper, string format, params object?[]? args)
     {
         testOutputHelper.WriteLineTimestamped(format, args);
         DebugHelper.WriteLineTimestamped(format, args);
@@ -18,12 +19,12 @@ public static class TestOutputHelperExtensions
     /// Creates a <see langword="string"/> from <paramref name="format"/> and <paramref name="args"/>, prepends a time
     /// stamp, then outputs it via <paramref name="testOutputHelper"/>.
     /// </summary>
-    public static void WriteLineTimestamped(this ITestOutputHelper testOutputHelper, string format, params object[] args)
+    public static void WriteLineTimestamped(this ITestOutputHelper testOutputHelper, string format, params object?[]? args)
     {
         // Preventing "FormatException : Input string was not in a correct format." exceptions if the message contains
         // characters used in string formatting, but it shouldn't actually be formatted.
         if (args == null || args.Length == 0) testOutputHelper.WriteLine(DebugHelper.PrefixWithTimestamp(format));
-        else testOutputHelper.WriteLine(DebugHelper.PrefixWithTimestamp(format), args);
+        else testOutputHelper.WriteLine(DebugHelper.PrefixWithTimestamp(format), args.OfType<object>());
     }
 
     /// <summary>
