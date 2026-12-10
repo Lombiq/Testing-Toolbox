@@ -24,7 +24,7 @@ public static class TestOutputHelperExtensions
         // Preventing "FormatException : Input string was not in a correct format." exceptions if the message contains
         // characters used in string formatting, but it shouldn't actually be formatted.
         if (args == null || args.Length == 0) testOutputHelper.WriteLine(DebugHelper.PrefixWithTimestamp(format));
-        else testOutputHelper.WriteLine(DebugHelper.PrefixWithTimestamp(format), args.OfType<object>());
+        else testOutputHelper.WriteLine(DebugHelper.PrefixWithTimestamp(format), args.Select(arg => arg ?? string.Empty).ToArray());
     }
 
     /// <summary>
