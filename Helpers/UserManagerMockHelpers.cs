@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using System.Collections.Generic;
@@ -22,7 +23,7 @@ public static class UserManagerMockHelpers
         return userManagerMock;
     }
 
-    public static Mock<RoleManager<TRole>> MockRoleManager<TRole>(IRoleStore<TRole> store = null)
+    public static Mock<RoleManager<TRole>> MockRoleManager<TRole>(IRoleStore<TRole>? store = null)
         where TRole : class
     {
         store ??= new Mock<IRoleStore<TRole>>().Object;
@@ -43,7 +44,7 @@ public static class UserManagerMockHelpers
         return options;
     }
 
-    public static UserManager<TUser> TestUserManager<TUser>(IUserStore<TUser> store = null)
+    public static UserManager<TUser> TestUserManager<TUser>(IUserStore<TUser>? store = null)
         where TUser : class
     {
         store ??= new Mock<IUserStore<TUser>>().Object;
@@ -60,14 +61,14 @@ public static class UserManagerMockHelpers
             pwdValidators,
             new UpperInvariantLookupNormalizer(),
             new IdentityErrorDescriber(),
-            services: null,
+            services: null!, // This parameter can actually be null under the hood.
             new Mock<ILogger<UserManager<TUser>>>().Object);
         validator.Setup(v => v.ValidateAsync(userManager, It.IsAny<TUser>()))
             .Returns(Task.FromResult(IdentityResult.Success)).Verifiable();
         return userManager;
     }
 
-    public static RoleManager<TRole> TestRoleManager<TRole>(IRoleStore<TRole> store = null)
+    public static RoleManager<TRole> TestRoleManager<TRole>(IRoleStore<TRole>? store = null)
         where TRole : class
     {
         store ??= new Mock<IRoleStore<TRole>>().Object;
@@ -77,6 +78,6 @@ public static class UserManagerMockHelpers
             roles,
             new UpperInvariantLookupNormalizer(),
             new IdentityErrorDescriber(),
-            logger: null);
+            logger: new NullLogger<RoleManager<TRole>>());
     }
 }
